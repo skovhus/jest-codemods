@@ -390,7 +390,7 @@ export default function jasmineGlobals(fileInfo, api, options) {
         case 'throwError': {
           const throwArg = path.node.arguments[0]
           const isStringLiteral =
-            throwArg.type === 'Literal' && typeof throwArg.value === 'string'
+            j.Literal.check(throwArg) && typeof throwArg.value === 'string'
 
           path.node.callee.object = path.node.callee.object.object
           path.node.callee.property.name = 'mockImplementation'

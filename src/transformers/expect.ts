@@ -107,7 +107,7 @@ export default function expectTransformer(fileInfo, api, options) {
     if (matcherNode.arguments.length > maxArgs) {
       // Try to remove assertion message
       const lastArg = matcherNode.arguments[matcherNode.arguments.length - 1]
-      if (lastArg.type === 'Literal') {
+      if (j.Literal.check(lastArg)) {
         matcherNode.arguments.pop()
       }
     }
@@ -161,7 +161,7 @@ export default function expectTransformer(fileInfo, api, options) {
         case 'toBeAn':
         case 'toNotBeA':
         case 'toNotBeAn': {
-          if (matcherArgs[0].type === 'Literal') {
+          if (j.Literal.check(matcherArgs[0])) {
             expectArgs[0] = j.unaryExpression('typeof', expectArgs[0])
             matcher.name = isNot ? 'not.toBe' : 'toBe'
           }
@@ -391,7 +391,7 @@ ${keys}.forEach(e => {
           spyProperty = property
         }
 
-        if (property.type === 'Literal') {
+        if (j.Literal.check(property)) {
           // spies[0].calls.length
           spyProperty = path.parentPath.value.property
         }

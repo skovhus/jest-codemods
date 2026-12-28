@@ -65,7 +65,15 @@ const jasmineThis: jscodeshift.Transform = (fileInfo, api, options) => {
   }
 
   function isWithinObjectOrClass(path) {
-    const invalidParentTypes = ['Property', 'MethodDefinition']
+    const invalidParentTypes = [
+      'Property',
+      'MethodDefinition',
+      // The same nodes in the ts and tsx parsers
+      'ObjectProperty',
+      'ObjectMethod',
+      'ClassMethod',
+      'ClassPrivateMethod',
+    ]
     let currentPath = path
 
     while (

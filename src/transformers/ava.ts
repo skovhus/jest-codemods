@@ -132,9 +132,9 @@ const avaToJest: jscodeshift.Transform = (fileInfo, api, options) => {
 
             if (newPropertyName === 'toMatchSnapshot') {
               // Can take an optional message argument
-              if (arg1 && arg1.type === 'Literal') {
+              if (j.Literal.check(arg1)) {
                 conditionArgs = [arg1]
-              } else if (arg2 && arg2.type === 'Literal') {
+              } else if (j.Literal.check(arg2)) {
                 conditionArgs = [arg2]
               }
             }

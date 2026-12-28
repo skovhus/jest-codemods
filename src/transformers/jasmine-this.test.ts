@@ -657,3 +657,36 @@ describe('context', () => {
     { parser: 'ts' }
   )
 })
+
+test.each(['babel', 'flow', 'ts', 'tsx'])(
+  'keeps `this` of objects and classes with parser `%s`',
+  (parser) => {
+    expectTransformation(
+      `
+beforeEach(function() {
+  this.foo = {
+    method() { return this.bar; },
+    fn: function() { return this.bar; }
+  };
+  this.Foo = class { constructor() { this.bar = 1; } };
+});
+`,
+      `
+let testContext;
+
+beforeEach(() => {
+  testContext = {};
+});
+
+beforeEach(() => {
+  testContext.foo = {
+    method() { return this.bar; },
+    fn: function() { return this.bar; }
+  };
+  testContext.Foo = class { constructor() { this.bar = 1; } };
+});
+`,
+      { parser }
+    )
+  }
+)

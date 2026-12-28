@@ -13,8 +13,8 @@ beforeEach(() => {
   jest.spyOn(console, 'warn').mockImplementation((v) => consoleWarnings.push(v))
 })
 
-function expectTransformation(source, expectedOutput) {
-  const result = wrappedPlugin(source)
+function expectTransformation(source, expectedOutput, options = {}) {
+  const result = wrappedPlugin(source, options)
   expect(result).toBe(expectedOutput)
   expect(consoleWarnings).toEqual([])
 }
@@ -1436,3 +1436,30 @@ test('splits multiple .and.to links on one expect (issue #171)', () => {
 
 // TODO: warn about chaining not working for subject-changing chains
 // E.g. expect({ foo: 'baz' }).to.have.property('foo').and.not.equal('bar');
+
+test.each(['babel', 'flow', 'ts', 'tsx'])(
+  'handles literals with parser `%s`',
+  (parser) => {
+    expectTransformation(
+      `
+import { expect } from 'chai'
+expect(text).to.include('foo');
+expect(text).to.not.include('foo');
+expect([1, 2]).to.include(1);
+expect(value).to.equal(null);
+expect(value).to.not.equal(null);
+expect(value, 'a message').to.be.true;
+`,
+      `
+expect(text).toContain('foo');
+expect(text).not.toContain('foo');
+expect([1, 2]).toContain(1);
+expect(value).toBeNull();
+expect(value).not.toBeNull();
+// a message
+expect(value).toBe(true);
+`,
+      { parser }
+    )
+  }
+)

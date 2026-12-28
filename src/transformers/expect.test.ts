@@ -647,3 +647,27 @@ test('warns about unsupported number of arguments (comparator)', () => {
     )
   )
 })
+
+test.each(['babel', 'flow', 'ts', 'tsx'])(
+  'handles literals with parser `%s`',
+  (parser) => {
+    expectTransformation(
+      `
+import expect from 'expect'
+test(() => {
+  expect(stuff).toBe(42, 'message');
+  expect(stuff).toBeA('number');
+  expect(stuff).toNotBeA('string');
+})
+`,
+      `
+test(() => {
+  expect(stuff).toBe(42);
+  expect(typeof stuff).toBe('number');
+  expect(typeof stuff).not.toBe('string');
+})
+`,
+      { parser }
+    )
+  }
+)

@@ -59,6 +59,11 @@ export function findParentOfType(path, type) {
   return findParentOfType(path.parentPath, type)
 }
 
+/** The ts and tsx parsers have a `NullLiteral`, the default one a `Literal` */
+export function isNullLiteral(node) {
+  return node.type === 'NullLiteral' || (node.type === 'Literal' && node.value === null)
+}
+
 export function traverseMemberExpressionUtil(j, nodeValidator) {
   const traverseMemberExpression = (node) => {
     if (!node) {
