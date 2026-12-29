@@ -552,3 +552,24 @@ test('foo', () => {
 `
   )
 })
+
+test.each(['babel', 'flow', 'ts', 'tsx'])(
+  'handles a message as second argument of throws with parser `%s`',
+  (parser) => {
+    expectTransformation(
+      `
+import test from 'tape'
+test('mytest', t => {
+  t.throws(() => {}, 'message');
+  t.end();
+})
+`,
+      `
+test('mytest', () => {
+  expect(() => {}).toThrow();
+})
+`,
+      { parser }
+    )
+  }
+)

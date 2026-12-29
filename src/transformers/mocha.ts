@@ -55,8 +55,8 @@ const mochaToJest: jscodeshift.Transform = (fileInfo, api, options) => {
       .replaceWith((path) => {
         let args = path.value.arguments
         if (!jestMethodsWithDescriptionsAllowed.has(jestMethod)) {
-          args = args.filter((a) => a.type !== 'Literal')
-        } else if (args.length === 1 && args[0].type === 'Literal') {
+          args = args.filter((a) => !j.Literal.check(a))
+        } else if (args.length === 1 && j.Literal.check(args[0])) {
           const emptyArrowFunction = j.arrowFunctionExpression(
             [],
             j.blockStatement([j.emptyStatement()])

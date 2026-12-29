@@ -165,7 +165,7 @@ export default function tapeToJest(fileInfo, api, options) {
             // If `expected` is a string, it is set to msg, else exception reg exp
             const secondArgString =
               args.length === 2 &&
-              args[1].type === 'Literal' &&
+              j.Literal.check(args[1]) &&
               typeof args[1].value === 'string'
             const noErrorType = args.length === 1 || secondArgString
             if (noErrorType) {

@@ -10,7 +10,11 @@ import {
 import finale from '../utils/finale'
 import { getRequireOrImportName, removeRequireAndImport } from '../utils/imports'
 import logger from '../utils/logger'
-import { findParentOfType, traverseMemberExpressionUtil } from '../utils/recast-helpers'
+import {
+  findParentOfType,
+  isNullLiteral,
+  traverseMemberExpressionUtil,
+} from '../utils/recast-helpers'
 
 function addCommentHelper(node, comment) {
   const comments = node.comments || (node.comments = [])
@@ -302,7 +306,7 @@ export default function transformer(fileInfo, api, options) {
   }
 
   const createLeadingComments = (rest) => (comment) => {
-    if (comment.type === 'Literal') {
+    if (j.Literal.check(comment)) {
       addLeadingComment(rest, j.commentLine(` ${comment.value}`))
       return
     }
@@ -649,7 +653,7 @@ export default function transformer(fileInfo, api, options) {
             if (numberOfArgs === 1) {
               const { type } = firstArg
 
-              if (type === 'Literal' && firstArg.value === null) {
+              if (isNullLiteral(firstArg)) {
                 return createCall('toBeNull', [], rest, containsNot)
               }
 
@@ -709,11 +713,11 @@ export default function transformer(fileInfo, api, options) {
             const expectNode = getExpectNode(value)
             if (expectNode != null) {
               // handle `expect([1, 2]).toContain(1)
-              if (expectNode.arguments[0].type === j.Literal.name) {
+              if (j.Literal.check(expectNode.arguments[0])) {
                 return createCall('toContain', args, rest, containsNot)
               }
               // handle `expect(someArr).toContain(1)`
-              if (args.length === 1 && argType === j.Literal.name) {
+              if (args.length === 1 && j.Literal.check(args[0])) {
                 return createCall(
                   'toContain',
                   args,
@@ -821,9 +825,7 @@ export default function transformer(fileInfo, api, options) {
             // handle single arguments, eg: `expect(serverConfig).to.have.all.keys('middleware')`
             if (
               args.length === 1 &&
-              [j.Literal.name, j.StringLiteral.name, j.Identifier.name].includes(
-                args[0].type
-              )
+              (j.Literal.check(args[0]) || j.Identifier.check(args[0]))
             ) {
               return createCall('toContain', args, updateExpectFn, containsNot)
             }
@@ -841,8 +843,7 @@ export default function transformer(fileInfo, api, options) {
               return value
             }
 
-            const t = args[0].type
-            if (t === 'Literal' || t === 'StringLiteral') {
+            if (j.Literal.check(args[0])) {
               return typeOf(p, value, args, containsNot)
             }
 

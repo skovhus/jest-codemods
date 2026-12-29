@@ -665,3 +665,20 @@ function expectTransformation(source, expectedOutput, options = {}) {
   const result = wrappedPlugin(source, options)
   expect(result).toBe(expectedOutput)
 }
+
+test.each(['babel', 'flow', 'ts', 'tsx'])(
+  '*.and.throwError() with a string with parser `%s`',
+  (parser) => {
+    expectTransformation(
+      `
+spy.and.throwError('message');
+`,
+      `
+spy.mockImplementation(() => {
+  throw new Error('message');
+});
+`,
+      { parser }
+    )
+  }
+)

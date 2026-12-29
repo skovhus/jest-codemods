@@ -657,3 +657,61 @@ describe('context', () => {
     { parser: 'ts' }
   )
 })
+
+test.each(['babel', 'flow', 'ts', 'tsx'])(
+  'keeps `this` of objects and classes with parser `%s`',
+  (parser) => {
+    expectTransformation(
+      `
+beforeEach(function() {
+  this.foo = {
+    method() { return this.bar; },
+    fn: function() { return this.bar; }
+  };
+  this.Foo = class { constructor() { this.bar = 1; } };
+});
+`,
+      `
+let testContext;
+
+beforeEach(() => {
+  testContext = {};
+});
+
+beforeEach(() => {
+  testContext.foo = {
+    method() { return this.bar; },
+    fn: function() { return this.bar; }
+  };
+  testContext.Foo = class { constructor() { this.bar = 1; } };
+});
+`,
+      { parser }
+    )
+  }
+)
+
+test.each(['babel', 'flow', 'ts', 'tsx'])(
+  'transforms `this` of arrow functions and nested values with parser `%s`',
+  (parser) => {
+    expectTransformation(
+      `
+beforeEach(function() {
+  this.foo = { get: () => this.bar, list: [this.bar], nested: { bar: this.bar } };
+});
+`,
+      `
+let testContext;
+
+beforeEach(() => {
+  testContext = {};
+});
+
+beforeEach(() => {
+  testContext.foo = { get: () => testContext.bar, list: [testContext.bar], nested: { bar: testContext.bar } };
+});
+`,
+      { parser }
+    )
+  }
+)

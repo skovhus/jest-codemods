@@ -406,3 +406,22 @@ describe('describe', () => {
 `
   )
 })
+
+test.each(['babel', 'flow', 'ts', 'tsx'])(
+  'handles descriptions with parser `%s`',
+  (parser) => {
+    expectTransformation(
+      `
+before('some text', () => {});
+beforeEach('some text', () => {});
+it('is pending');
+`,
+      `
+beforeAll(() => {});
+beforeEach(() => {});
+it.skip('is pending', () => {});
+`,
+      { parser }
+    )
+  }
+)

@@ -523,3 +523,23 @@ test('uses context', () => {
 `
   )
 })
+
+test.each(['babel', 'flow', 'ts', 'tsx'])(
+  'keeps the snapshot message with parser `%s`',
+  (parser) => {
+    expectTransformation(
+      `
+import test from 'ava'
+test('mytest', t => {
+  t.snapshot(abc, 'msg')
+})
+`,
+      `
+test('mytest', () => {
+  expect(abc).toMatchSnapshot('msg')
+})
+`,
+      { parser }
+    )
+  }
+)
