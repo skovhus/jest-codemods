@@ -64,26 +64,22 @@ const jasmineThis: jscodeshift.Transform = (fileInfo, api, options) => {
     return isWithin
   }
 
+  // Whether `this` is in a function which is part of an object or a class. Arrow
+  // functions and other values in them have the `this` of the outer function.
   function isWithinObjectOrClass(path) {
-    const invalidParentTypes = [
-      'Property',
-      'MethodDefinition',
-      // The same nodes in the ts and tsx parsers
-      'ObjectProperty',
-      'ObjectMethod',
-      'ClassMethod',
-      'ClassPrivateMethod',
-    ]
-    let currentPath = path
+    // The ts and tsx parsers have their own types for methods
+    const methodTypes = ['ObjectMethod', 'ClassMethod', 'ClassPrivateMethod']
+    const parentTypes = ['Property', 'ObjectProperty', 'MethodDefinition']
+    let isInFunction = false
 
-    while (
-      currentPath &&
-      currentPath.value &&
-      invalidParentTypes.indexOf(currentPath.value.type) === -1
-    ) {
-      currentPath = currentPath.parentPath
+    for (let current = path; current && current.value; current = current.parentPath) {
+      const { type } = current.value
+      if (methodTypes.includes(type) || (isInFunction && parentTypes.includes(type))) {
+        return true
+      }
+      isInFunction = isInFunction || type === 'FunctionExpression'
     }
-    return currentPath ? invalidParentTypes.indexOf(currentPath.value.type) > -1 : false
+    return false
   }
 
   function isWithinSpecificFunctions(

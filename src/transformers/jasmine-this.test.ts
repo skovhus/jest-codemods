@@ -690,3 +690,28 @@ beforeEach(() => {
     )
   }
 )
+
+test.each(['babel', 'flow', 'ts', 'tsx'])(
+  'transforms `this` of arrow functions and nested values with parser `%s`',
+  (parser) => {
+    expectTransformation(
+      `
+beforeEach(function() {
+  this.foo = { get: () => this.bar, list: [this.bar], nested: { bar: this.bar } };
+});
+`,
+      `
+let testContext;
+
+beforeEach(() => {
+  testContext = {};
+});
+
+beforeEach(() => {
+  testContext.foo = { get: () => testContext.bar, list: [testContext.bar], nested: { bar: testContext.bar } };
+});
+`,
+      { parser }
+    )
+  }
+)
